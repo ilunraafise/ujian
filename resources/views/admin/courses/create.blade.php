@@ -152,13 +152,13 @@
                     </div>
                 </div>
                 <div class="flex flex-col gap-[10px]">
-                    <p class="font-semibold">Publish Date</p>
+                    <p class="font-semibold">Pilih Durasi</p>
                     <div class="flex gap-[10px] items-center">
                         <a href="#" class="group relative flex w-full items-center gap-[14px] p-[14px_16px] border border-[#EEEEEE] rounded-full transition-all duration-300 aria-checked:border-2 aria-checked:border-[#0A090B]" data-group="publish-date" aria-checked="false" onclick="handleActiveAnchor(this)">
                             <div class="w-[24px] h-[24px] flex shrink-0 overflow-hidden">
                                 <img src="{{asset('images/icons/clock.svg')}}" class="w-full h-full" alt="icon">
                             </div>
-                            <span class="font-semibold">Aktif Sekarang</span>
+                            <span class="font-semibold">90 Menit</span>
                             <div class="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 right-0 hidden transition-all duration-300 group-aria-checked:block">
                                 <img src="{{asset('images/icons/tick-circle.svg')}}" alt="icon">
                             </div>
@@ -167,7 +167,7 @@
                             <div class="w-[24px] h-[24px] flex shrink-0 overflow-hidden">
                                 <img src="{{asset('images/icons/calendar-add-disabled.svg')}}" class="w-full h-full" alt="icon">
                             </div>
-                            <span class="font-semibold text-[#EEEEEE]">Buat jadwal</span>
+                            <span class="font-semibold text-[#EEEEEE]">60 Menit</span>
                             <div class="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 right-0 hidden transition-all duration-300 group-aria-checked:block">
                                 <img src="{{asset('images/icons/tick-circle.svg')}}" alt="icon">
                             </div>

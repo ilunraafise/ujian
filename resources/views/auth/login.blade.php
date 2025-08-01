@@ -1,89 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Login Ujian CBT MI</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-  <style type="text/css">
-    body{
-      background: #F8F9FA;
-    }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 </head>
-<body>
 
-<section class="bg-light py-3 py-md-5">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4">
-        <div class="card border border-light-subtle rounded-3 shadow-sm mt-5">
-          <div class="card-body p-3 p-md-4 p-xl-5">
-            <div class="text-center mb-3">
-              <a href="#">
-                <img src="{{asset('/images/logo/logo_sekolah.png')}}" alt="logo" width="200">
-              </a>
-            </div>
-            <h2 class="fs-6 fw-normal text-center text-secondary mb-4">Masuk Akun</h2>
-            <form method="POST" action="{{ route('login') }}">
-              @csrf
+<body class="bg-gray-100 font-poppins">
 
-              @session('error')
-                  <div class="alert alert-danger" role="alert"> 
-                      {{ $value }}
-                  </div>
-              @endsession
-
-              <div class="row gy-2 overflow-hidden">
-                <div class="col-12">
-                  <div class="form-floating mb-3">
-                    <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="name@example.com" required>
-                    <label for="email" class="form-label">{{ __('Email Address') }}</label>
-                  </div>
-                  @error('email')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                      </span>
-                  @enderror
-                </div>
-                <div class="col-12">
-                  <div class="form-floating mb-3">
-                    <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" id="password" value="" placeholder="Password" required>
-                    <label for="password" class="form-label">{{ __('Password') }}</label>
-                  </div>
-                  @error('password')
-                      <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                      </span>
-                  @enderror
-                </div>
-                <div class="col-12">
-                  <div class="d-flex gap-2 justify-content-between">
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" value="" name="rememberMe" id="rememberMe">
-                      <label class="form-check-label text-secondary" for="rememberMe">
-                        Keep me logged in
-                      </label>
-                    </div>
-                  
-                  </div>
-                </div>
-                <div class="col-12">
-                  <div class="d-grid my-3">
-                    <button class="btn btn-primary btn-lg" type="submit">{{ __('Masuk') }}</button>
-                  </div>
-                </div>
-                <div class="col-12">
-                  <p class="m-0 text-secondary text-center">Belum punya akun? <a href="{{ route('register') }}" class="link-primary text-decoration-none">Daftar</a></p>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
+  <section class="flex items-center justify-center min-h-screen px-4">
+    <div class="bg-white shadow rounded-lg w-full max-w-md p-8">
+      <div class="flex justify-center mb-6">
+        <img src="{{ asset('/images/logo/logo_sekolah.png') }}" alt="logo" class="w-40">
       </div>
+      <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">Masuk Akun</h2>
+
+      {{-- Notifikasi error global --}}
+      @if ($errors->any())
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <span>Periksa kembali email & password. Semua wajib diisi.</span>
+        </div>
+      @endif
+
+      <form method="POST" action="{{ route('login') }}" class="space-y-5">
+        @csrf
+
+        {{-- Email --}}
+        <div>
+          <label for="email" class="block mb-1 font-semibold text-gray-700">Email</label>
+          <input type="email" name="email" id="email"
+                 value="{{ old('email') }}"
+                 class="w-full border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring focus:border-blue-500 @error('email') border-red-500 @enderror">
+          @error('email')
+            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+          @enderror
+        </div>
+
+        {{-- Password --}}
+        <div>
+          <label for="password" class="block mb-1 font-semibold text-gray-700">Password</label>
+          <input type="password" name="password" id="password"
+                 class="w-full border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring focus:border-blue-500 @error('password') border-red-500 @enderror">
+          @error('password')
+            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+          @enderror
+        </div>
+
+        {{-- Remember --}}
+        <div class="flex items-center">
+          <input type="checkbox" name="remember" id="remember" class="h-4 w-4 text-blue-600 border-gray-300 rounded"
+                 {{ old('remember') ? 'checked' : '' }}>
+          <label for="remember" class="ml-2 block text-sm text-gray-700">
+            Tetap masuk
+          </label>
+        </div>
+
+        {{-- Submit --}}
+        <button type="submit"
+                class="w-full bg-green-600 text-white font-semibold py-3 hover:bg-green-700 transition">
+          Masuk
+        </button>
+
+        {{-- Link Register --}}
+        <p class="text-center text-sm text-gray-600">
+          Belum punya akun?
+          <a href="{{ route('register') }}" class="text-green-600 hover:underline">Daftar</a>
+        </p>
+      </form>
+
     </div>
-  </div>
-</section>
+  </section>
 
 </body>
 </html>

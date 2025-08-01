@@ -1,100 +1,106 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Register Ujian MI</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-  <style type="text/css">
-    body{
-      background: #F8F9FA;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register Ujian CBT MI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="{{ asset('css/output.css') }}" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 </head>
-<body>
 
-<section class="bg-light py-3 py-md-5">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4">
-        <div class="card border border-light-subtle rounded-3 shadow-sm">
-          <div class="card-body p-3 p-md-4 p-xl-5">
-            <div class="text-center mb-3">
-              <a href="#!">
-                <img src="{{asset('/images/logo/logo_sekolah.png')}}" alt="logo" width="200">
-              </a>
-            </div>
-            <h2 class="fs-6 fw-normal text-center text-secondary mb-4">Daftar Akun</h2>
-            <form method="POST" action="{{ route('register') }}">
-              @csrf
+<body class="bg-gray-100 font-poppins flex items-center justify-center min-h-screen">
 
-              @session('error')
-                  <div class="alert alert-danger" role="alert"> 
-                      {{ $value }}
-                  </div>
-              @endsession
-
-              <div class="row gy-2 overflow-hidden">
-                <div class="col-12">
-                  <div class="form-floating mb-3">
-                    <input type="text" class="form-control @error('name') is-invalid @enderror" name="name" id="name" placeholder="name@example.com" required>
-                    <label for="name" class="form-label">{{ __('Nama') }}</label>
-                  </div>
-                  @error('name')
-                        <span class="text-danger" role="alert">
-                          <strong>{{ $message }}</strong>
-                      </span>
-                  @enderror
-                </div>
-                <div class="col-12">
-                  <div class="form-floating mb-3">
-                    <input type="email" class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="name@example.com" required>
-                    <label for="email" class="form-label">{{ __('Email Address') }}</label>
-                  </div>
-                  @error('email')
-                        <span class="text-danger" role="alert">
-                          <strong>{{ $message }}</strong>
-                      </span>
-                  @enderror
-                </div>
-                <div class="col-12">
-                  <div class="form-floating mb-3">
-                    <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" id="password" value="" placeholder="Password" required>
-                    <label for="password" class="form-label">{{ __('Password') }}</label>
-                  </div>
-                  @error('password')
-                      <span class="text-danger" role="alert">
-                          <strong>{{ $message }}</strong>
-                      </span>
-                  @enderror
-                </div>
-                <div class="col-12">
-                  <div class="form-floating mb-3">
-                    <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror" name="password_confirmation" id="password_confirmation" value="" placeholder="password_confirmation" required>
-                    <label for="password_confirmation" class="form-label">{{ __('Confirm Password') }}</label>
-                  </div>
-                  @error('password_confirmation')
-                      <span class="text-danger" role="alert">
-                          <strong>{{ $message }}</strong>
-                      </span>
-                  @enderror
-                </div>
-                <div class="col-12">
-                  <div class="d-grid my-3">
-                    <button class="btn btn-primary btn-lg" type="submit">{{ __('Daftar') }}</button>
-                  </div>
-                </div>
-                <div class="col-12">
-                  <p class="m-0 text-secondary text-center">Sudah punya akun? <a href="{{ route('login') }}" class="link-primary text-decoration-none">Masuk</a></p>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
+  <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+    <div class="mb-6 text-center">
+      <img src="{{ asset('/images/logo/logo_sekolah.png') }}" alt="logo" class="mx-auto w-40">
+      <h2 class="text-2xl font-bold mt-4">Daftar Akun</h2>
     </div>
+
+    <!-- Form -->
+    <form method="POST" action="{{ route('register') }}">
+      @csrf
+
+      <!-- Error alert general -->
+      @if ($errors->any())
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <strong>Terjadi kesalahan!</strong> Mohon periksa & isi lengkap form di bawah.
+        </div>
+      @endif
+
+      <!-- Nama -->
+      <div class="mb-4">
+        <label for="name" class="block font-medium mb-1">Nama</label>
+        <input type="text" name="name" id="name"
+               value="{{ old('name') }}"
+               class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring focus:border-blue-500">
+        @error('name')
+          <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <!-- Email -->
+      <div class="mb-4">
+        <label for="email" class="block font-medium mb-1">Email</label>
+        <input type="email" name="email" id="email"
+               value="{{ old('email') }}"
+               class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring focus:border-blue-500">
+        @error('email')
+          <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <!-- Password -->
+      <div class="mb-4">
+        <label for="password" class="block font-medium mb-1">Password</label>
+        <input type="password" name="password" id="password"
+               class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring focus:border-blue-500">
+        @error('password')
+          <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <!-- Konfirmasi Password -->
+      <div class="mb-4">
+        <label for="password_confirmation" class="block font-medium mb-1">Konfirmasi Password</label>
+        <input type="password" name="password_confirmation" id="password_confirmation"
+               class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring focus:border-blue-500">
+        @error('password_confirmation')
+          <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <!-- Pilih Kelas -->
+      <div class="mb-6">
+        <label for="class" class="block font-medium mb-1">Pilih Kelas</label>
+        <select name="class" id="class"
+                class="w-full border border-gray-300 px-4 py-2 rounded focus:outline-none focus:ring focus:border-blue-500">
+          <option value="">-- Pilih Kelas --</option>
+          @for($i = 1; $i <= 6; $i++)
+            <option value="{{ $i }}" {{ old('class') == $i ? 'selected' : '' }}>Kelas {{ $i }}</option>
+          @endfor
+        </select>
+        @error('class')
+          <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        @enderror
+      </div>
+
+      <!-- Tombol Daftar -->
+      <div class="mb-4">
+        <button type="submit"
+                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded">
+          Daftar
+        </button>
+      </div>
+
+      <!-- Link Login -->
+      <p class="text-center text-sm text-gray-600">
+        Sudah punya akun?
+        <a href="{{ route('login') }}" class="text-green-600 hover:underline">Masuk</a>
+      </p>
+
+    </form>
   </div>
-</section>
 
 </body>
 </html>

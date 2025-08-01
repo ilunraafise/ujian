@@ -79,11 +79,12 @@
                     <div class="h-[46px] w-[1px] flex shrink-0 border border-[#EEEEEE]"></div>
                     <div class="flex gap-3 items-center">
                         <div class="flex flex-col text-right">
-                            <p class="font-semibold">{{ Auth::user()->name }}</p>
+                            <h1 class="font-semibold">{{ Auth::user()->name }}</h1>
+                            <p class="text-gray-600 font-reguler">Kelas {{ Auth::user()->class }}</p>
                         </div>
-                        <div class="w-[46px] h-[46px]">
+                        <a href="{{ route('profile.index') }}" class="w-[46px] h-[46px]">
                             <img src="{{asset('images/icons/icon-profile.svg')}}" alt="photo">
-                        </div>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -105,6 +106,9 @@
                     </div>
                     <div class="flex justify-center shrink-0 w-[170px]">
                         <p class="text-[#7F8190]">Kelas</p>
+                    </div>
+                    <div class="flex justify-center shrink-0 w-[170px]">
+                        <p class="text-[#7F8190]">Durasi</p>
                     </div>
                     <div class="flex justify-center shrink-0 w-[120px]">
                         <p class="text-[#7F8190]">Action</p>
@@ -129,16 +133,32 @@
                     <div class="flex shrink-0 w-[170px] items-center justify-center">
                         <p class="p-[8px_16px] rounded-full bg-[#D5EFFE] font-bold text-sm text-[#066DFE]">{{ $course->category->name }}</p>
                     </div>
-                    <div class="flex shrink-0 w-[120px] items-center">
-                        @if($course->nextQuestionId !== null)
-                        <a href="{{ route('dashboard.learning.course', [
-                        'course'=>$course->id, 'question'=>$course->nextQuestionId]) }}" class="w-full h-[41px] p-[10px_20px] bg-[#01923F] rounded-full font-bold text-sm text-white transition-all duration-300 hover:shadow-[0_4px_15px_0_#6436F14D] text-center">
-                        Mulai</a>
-                        @else
-                        <a href="{{ route('dashboard.learning.rapport.course', $course) }}" class="w-full h-[41px] p-[10px_20px] bg-indigo-950 rounded-full font-bold text-sm text-white transition-all duration-300 hover:shadow-[0_4px_15px_0_#6436F14D] text-center">
-                        Lihat Nilai</a>
-                        @endif
+                    <div class="flex shrink-0 w-[170px] items-center justify-center">
+                        <p class="p-[8px_16px] rounded-full bg-[#D5EFFE] font-bold text-sm text-[#066DFE]">90 Menit</p>
                     </div>
+                    <div class="flex shrink-0 w-[120px] items-center">
+                    @if($course->nextQuestionId !== null)
+                        {{-- Tombol Mulai Ujian + reset timer --}}
+                        <a 
+                        href="{{ route('dashboard.learning.course', [
+                            'course' => $course->id,
+                            'question' => $course->nextQuestionId
+                        ]) }}?start=1" 
+                        class="w-full h-[41px] p-[10px_20px] bg-[#01923F] rounded-full font-bold text-sm text-white transition-all duration-300 hover:shadow-[0_4px_15px_0_#6436F14D] text-center flex items-center justify-center"
+                        >
+                        Mulai
+                        </a>
+                    @else
+                        {{-- Tombol Lihat Nilai --}}
+                        <a 
+                        href="{{ route('dashboard.learning.rapport.course', $course) }}" 
+                        class="w-full h-[41px] p-[10px_20px] bg-indigo-950 rounded-full font-bold text-sm text-white transition-all duration-300 hover:shadow-[0_4px_15px_0_#6436F14D] text-center flex items-center justify-center"
+                        >
+                        Lihat Nilai
+                        </a>
+                    @endif
+                    </div>
+
                 </div>
 
                 @empty

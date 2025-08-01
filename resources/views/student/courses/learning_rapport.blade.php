@@ -79,7 +79,8 @@
                     <div class="h-[46px] w-[1px] flex shrink-0 border border-[#EEEEEE]"></div>
                     <div class="flex gap-3 items-center">
                         <div class="flex flex-col text-right">
-                            <p class="font-semibold">{{ Auth::user()->name }}</p>
+                            <h1 class="font-semibold">{{ Auth::user()->name }}</h1>
+                            <p class="text-gray-600 font-reguler">Kelas {{ Auth::user()->class }}</p>
                         </div>
                         <div class="w-[46px] h-[46px]">
                             <img src="{{asset('images/icons/icon-profile.svg')}}" alt="photo">

@@ -33,73 +33,62 @@ class StudentAnswerController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, Course $course, $question)
+    public function store(Request $request, Course $course, CourseQuestion $question)
     {
-        //
-
-        $question_details = CourseQuestion::where('id', $question)->first();
         $validated = $request->validate([
-            'answer_id' => 'required|exists:course_answers,id'
+            'answer_id' => 'nullable|exists:course_answers,id',
         ]);
 
-        DB::beginTransaction();
+        $selectedAnswer = null;
 
-        try{
+        if (isset($validated['answer_id'])) {
             $selectedAnswer = CourseAnswer::find($validated['answer_id']);
 
-            if($selectedAnswer->course_question_id != $question) {
-                $error = ValidationException::withMessages([
-                    'system_error' => ['System error!' . ['Jawaban tidak tersedia pada pertanyaan']],
+            if ($selectedAnswer && $selectedAnswer->course_question_id != $question->id) {
+                throw ValidationException::withMessages([
+                    'system_error' => ['Jawaban tidak cocok dengan pertanyaan.'],
                 ]);
-
-                throw $error;
             }
+        }
 
-            $existingAnswer = StudentAnswer::where('user_id', Auth::id())->where('course_question_id', $question)
-            ->first();
+        // ✅ FIX: Pastikan $answerValue selalu terisi sebelum dipakai
+        $answerValue = 'wrong';
+        if ($selectedAnswer && $selectedAnswer->is_correct) {
+            $answerValue = 'correct';
+        }
 
-            if($existingAnswer) {
-                $error = ValidationException::withMessages([
-                    'system_error' => ['System error!' . ['Kamu telah menjawab pertanyaan ini sebelumnya!']],
-                ]);
-
-                throw $error;
-            }
-
-            $answerValue = $selectedAnswer->is_correct ? 'correct' : 'wrong';
-
-            StudentAnswer::create([
+        // ✅ Pakai updateOrCreate agar update kalau sudah ada
+        StudentAnswer::updateOrCreate(
+            [
                 'user_id' => Auth::id(),
-                'course_question_id' => $question,
+                'course_question_id' => $question->id,
+            ],
+            [
+                'answer_id' => $selectedAnswer ? $selectedAnswer->id : null,
                 'answer' => $answerValue,
-            ]);
+            ]
+        );
 
-            DB::commit();
-
-            $nextQuestion = CourseQuestion::where('course_id', $course->id)
-            ->where('id', '>', $question)
+        // NEXT
+        $nextQuestion = CourseQuestion::where('course_id', $course->id)
+            ->where('id', '>', $question->id)
             ->orderBy('id', 'asc')
             ->first();
 
-            if($nextQuestion){
-                return redirect()->route('dashboard.learning.course', ['course' => $course->id,
-                'question' => $nextQuestion->id]);
-            }
-
-            else {
-                return redirect()->route('dashboard.learning.finished.course', $course->id);
-            }
-        
-        }
-        catch(\Exception $e){
-            DB::rollBack();
-            $error = ValidationException::withMessages([
-                'system_error' => ['System error!' . $e->getMessage()],
+        if ($nextQuestion) {
+            return redirect()->route('dashboard.learning.course', [
+                'course' => $course->id,
+                'question' => $nextQuestion->id,
             ]);
-
-            throw $error;
         }
+
+        return redirect()->route('dashboard.learning.finished.course', [
+            'course' => $course->id,
+        ]);
     }
+
+
+
 
     /**
      * Display the specified resource.

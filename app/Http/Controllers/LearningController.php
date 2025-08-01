@@ -43,22 +43,61 @@ class LearningController extends Controller
         ]);
     }
 
-    public function learning(Course $course, $question) {
+    public function learning(Course $course, $question)
+    {
         $user = Auth::user();
 
+        // Cek siswa terdaftar di course
         $isEnrolled = $user->courses()->where('course_id', $course->id)->exists();
+        if (!$isEnrolled) abort(404);
 
-        if(!$isEnrolled) {
-        abort(404);
-        }
+        // Ambil soal saat ini
+        $currentQuestion = CourseQuestion::where('course_id', $course->id)
+            ->where('id', $question)
+            ->firstOrFail();
 
-        $currentQuestion = CourseQuestion::where('course_id', $course->id)->where('id', $question)->firstOrFail();
+        // Ambil ID soal pertama & soal terakhir
+        $firstQuestionId = CourseQuestion::where('course_id', $course->id)
+            ->orderBy('id', 'asc')
+            ->first()
+            ->id;
+
+        $lastQuestionId = CourseQuestion::where('course_id', $course->id)
+            ->orderBy('id', 'desc')
+            ->first()
+            ->id;
+
+        // Cek apakah soal ini soal pertama
+        $is_first_question = ($currentQuestion->id == $firstQuestionId);
+
+        // Cek apakah soal ini soal terakhir
+        $is_last_question = ($currentQuestion->id == $lastQuestionId);
+
+        // Ambil jawaban siswa utk soal ini
+        $studentAnswer = StudentAnswer::where('user_id', $user->id)
+            ->where('course_question_id', $currentQuestion->id)
+            ->first();
+
+        // Hitung nomor soal ke-
+        $questionNumber = CourseQuestion::where('course_id', $course->id)
+            ->where('id', '<=', $currentQuestion->id)
+            ->count();
+
+        // Hitung total soal di course
+        $totalQuestions = CourseQuestion::where('course_id', $course->id)->count();
 
         return view('student.courses.learning', [
             'course' => $course,
             'question' => $currentQuestion,
+            'studentAnswer' => $studentAnswer,
+            'is_first_question' => $is_first_question,
+            'is_last_question' => $is_last_question,
+            'questionNumber' => $questionNumber,
+            'totalQuestions' => $totalQuestions,
         ]);
     }
+
+
 
     public function learning_finished(Course $course){
         return view('student.courses.learning_finished', [
@@ -91,4 +130,5 @@ class LearningController extends Controller
             'correctAnswersCount' => $correctAnswersCount,
         ]);
     }
+
 }

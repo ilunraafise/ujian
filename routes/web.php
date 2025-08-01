@@ -5,10 +5,12 @@ use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\CourseStudentController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\CourseQuestionController;
+use App\Http\Controllers\StudentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,10 +32,22 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    // Halaman TAMPIL profil
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+
+    // Halaman FORM EDIT profil
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+
+    // Simpan perubahan profil (nama/email)
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Update password
+    Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
+
+    // Hapus akun
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    
     Route::prefix('dashboard')->name('dashboard.')->group(function(){
         
         Route::resource('courses', CourseController::class)->middleware('role:teacher');
@@ -82,6 +96,26 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/courses/{course}/students/import', [CourseStudentController::class, 'store'])
         ->middleware('role:teacher')->name('dashboard.course.course_students.store');
+
+        // Menampilkan form absensi bagi student
+        Route::get('/learning/attendance/{course}', [LearningController::class, 'showAttendanceForm'])
+        ->middleware('role:student')->name('learning.attendance.form');
+
+        // Menyimpan data absensi dari student
+        Route::post('/learning/attendance/{course}', [LearningController::class, 'storeAttendance'])
+        ->middleware('role:student')->name('learning.attendance.store');
+
+        // Menampilkan data absensi mahasiswa pada course tertentu bagi teacher
+        Route::get('/courses/{course}/attendances', [CourseController::class, 'showAttendances'])
+            ->middleware('role:teacher')->name('courses.attendances.index');
+
+        // Menampilkan data siswa yang terdaftar
+        Route::get('/students', [StudentController::class, 'index'])
+        ->middleware('role:teacher')->name('students.index');
+
+        //Export data siswa
+        Route::get('/students/export', [StudentController::class, 'export'])
+        ->middleware('role:teacher')->name('students.export');
 
     });
 });

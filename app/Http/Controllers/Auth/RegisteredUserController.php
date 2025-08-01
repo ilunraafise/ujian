@@ -16,7 +16,7 @@ use Illuminate\View\View;
 class RegisteredUserController extends Controller
 {
     /**
-     * Display the registration view.
+     * Tampilkan form register.
      */
     public function create(): View
     {
@@ -24,30 +24,38 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request.
+     * Proses register.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
+        // Validasi input
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'class' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Buat user baru
         $user = User::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'class' => $request->class,
+            'email' => strtolower($request->email),
             'password' => Hash::make($request->password),
         ]);
 
+        // Tambahkan role student
         $user->assignRole('student');
 
+        // Trigger event Registered (optional)
         event(new Registered($user));
 
+        // Auto login
         Auth::login($user);
 
+        // Redirect ke HOME
         return redirect(RouteServiceProvider::HOME);
     }
 }
